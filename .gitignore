@@ -1,0 +1,38 @@
+# 依存関係のファイル（非常に重いため除外）
+node_modules/
+
+# ビルド成果物（src からビルドして生成するため管理しない。
+# 過去に dist と src がズレる事故があったため追跡対象から外した）
+server/dist/
+client/dist/
+
+# 環境変数やパスワードなどの秘密情報
+.env
+.env.local
+.env.*.local
+
+# Claude Code の個人ローカル設定（環境ごとに異なるため共有しない）
+.claude/settings.local.json
+
+# セッション添付ファイルの一時キャッシュ（リポジトリに含める必要なし）
+.codex-remote-attachments/
+
+# OSが勝手に作る不要なファイル
+.DS_Store
+Thumbs.db
+
+# SQLiteデータベース（本番データ・ユーザー情報を含むため除外）
+*.db
+*.db-shm
+*.db-wal
+
+*.zip
+
+# 390px検証のスクリーンショット出力（scripts/dev-verify.mjs）
+.dev-shots/
+
+# Claude Code のセッション状態（リポジトリに入れない）
+.claude/state/
+.claude/sessions/
+client/.claude/
+server/.claude/

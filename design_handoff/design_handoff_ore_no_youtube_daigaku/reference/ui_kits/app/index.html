@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>俺のYouTube大学 — UI Kit</title>
+<link rel="stylesheet" href="styles.css"/>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- App is fully inlined below to avoid cross-file scope issues in no-build Babel.
+     The .jsx sibling files are reference components for production use. -->
+
+<script type="text/babel" data-presets="react">
+const { useState } = React;
+
+// Re-declare locally since Babel scripts don't share scope by default in browsers
+// — inline a single app here so we don't need window-shim plumbing.
+
+const MOCK_VIDEOS = [
+  { id: 1, title: '【React解説】useEffect完全攻略 — 副作用と依存配列の正しい扱い方', channel: 'プログラミングチャンネル', status: 'watching', isToday: true, tags: ['React','hooks'], thumbnail: 'https://img.youtube.com/vi/dGcsHMXbSOA/mqdefault.jpg' },
+  { id: 2, title: 'TypeScript 型レベルプログラミング入門', channel: 'Dev Academy', status: 'unwatched', tags: ['TypeScript'], thumbnail: 'https://img.youtube.com/vi/ahCwqrYpIuM/mqdefault.jpg' },
+  { id: 3, title: 'Transformer Architecture を絵で理解する', channel: 'AI Study', status: 'watched', tags: ['機械学習','LLM'], thumbnail: 'https://img.youtube.com/vi/zxQyTK8quyY/mqdefault.jpg' },
+  { id: 4, title: 'CSS Grid 実践レイアウト10本ノック', channel: 'Webフロントちゃんねる', status: 'unwatched', tags: ['CSS'], thumbnail: 'https://img.youtube.com/vi/EFafSYg-PkI/mqdefault.jpg' },
+  { id: 5, title: 'Rust ではじめるシステムプログラミング', channel: 'Systems Japan', status: 'watching', isToday: true, tags: ['Rust'], thumbnail: 'https://img.youtube.com/vi/zF34dRivLOw/mqdefault.jpg' },
+  { id: 6, title: 'データベース設計の基本 — 正規化と非正規化の使い分け', channel: 'Backend School', status: 'watched', tags: ['DB','設計'], thumbnail: 'https://img.youtube.com/vi/ztHopE5Wnpc/mqdefault.jpg' },
+];
+
+const MOCK_STATS = { total: 48, watched: 23, thisWeek: 5, streak: 7 };
+
+function Logo({ size = 28 }) {
+  return (
+    <span className="ry-logo" style={{ width: size, height: size }}>
+      <svg viewBox="0 0 64 64" width={size} height={size}>
+        <rect width="64" height="64" rx="14" fill="#1a1a2e"/>
+        <rect x="11" y="18" width="42" height="28" rx="5" fill="#4f46e5"/>
+        <path d="M28 26 L28 38 L40 32 Z" fill="#ffffff"/>
+      </svg>
+    </span>
+  );
+}
+
+function StatusBadge({ status }) {
+  const L = { unwatched: '未視聴', watching: '視聴中', watched: '視聴済' };
+  return <span className={`ry-status ry-status-${status}`}>{L[status]}</span>;
+}
+
+function VideoCard({ video, onPlay, onToggleToday, onMenu, menuOpen, onToast }) {
+  return (
+    <div className="ry-card">
+      <div className="ry-thumb">
+        <img src={video.thumbnail} alt="" loading="lazy" />
+        <button className="ry-play" onClick={onPlay} aria-label="再生">▶</button>
+        <StatusBadge status={video.status} />
+        <button className={`ry-today${video.isToday ? ' active' : ''}`} onClick={onToggleToday}>☀</button>
+      </div>
+      <div className="ry-info">
+        <h3 title={video.title}>{video.title}</h3>
+        <span className="ry-channel">{video.channel}</span>
+        {video.tags?.length > 0 && (
+          <div className="ry-meta">{video.tags.map(t => <span key={t} className="ry-tag">{t}</span>)}</div>
+        )}
+        <div className="ry-actions">
+          <div className="ry-menu-wrap">
+            <button className="ry-menu-btn" onClick={e => { e.stopPropagation(); onMenu(); }}>···</button>
+            {menuOpen && (
+              <div className="ry-menu" onClick={e => e.stopPropagation()}>
+                <button onClick={() => onToast('「学習中」プレイリストに追加しました','success')}>
+                  <svg viewBox="0 0 24 24" width="14" height="14"><path d="M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z" fill="currentColor"/></svg>
+                  プレイリストに追加
+                </button>
+                <button onClick={() => onToast('AI学習を生成中...','info')}>
+                  <svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm-7 13v4l7 4 7-4v-4l-7 4-7-4z" fill="currentColor"/></svg>
+                  AI学習（要約・クイズ）
+                </button>
+                <button onClick={() => onToast('編集モーダルは実装中','info')}>
+                  <svg viewBox="0 0 24 24" width="14" height="14"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg>
+                  編集
+                </button>
+                <button className="ry-menu-danger" onClick={() => onToast('動画を削除しました','success')}>
+                  <svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg>
+                  削除
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Header({ tab, setTab, user, onAdd, onStream }) {
+  const tabs = [{ id:'videos',label:'動画' },{ id:'playlists',label:'プレイリスト' },{ id:'notes',label:'メモ' }];
+  return (
+    <header className="ry-header">
+      <div className="ry-header-left">
+        <h1><Logo size={28}/>俺のYouTube大学</h1>
+        <nav className="ry-tabs" role="tablist">
+          {tabs.map(t => (
+            <button key={t.id} className={tab===t.id?'ry-tab active':'ry-tab'} onClick={()=>setTab(t.id)} role="tab" aria-selected={tab===t.id}>{t.label}</button>
+          ))}
+        </nav>
+      </div>
+      <div className="ry-header-right">
+        {tab==='videos' && (
+          <form className="ry-search" onSubmit={e=>e.preventDefault()}>
+            <input placeholder="YouTube検索..."/>
+            <button type="submit">検索</button>
+          </form>
+        )}
+        {tab==='videos' && <button className="ry-btn-primary ry-btn-compact" onClick={onAdd}>＋ 追加</button>}
+        <button className="ry-btn-stream" onClick={onStream}>▶ 流し聴き</button>
+        <button className="ry-btn-user">{user}</button>
+      </div>
+    </header>
+  );
+}
+
+function StatsWidget({ stats }) {
+  const rate = Math.round((stats.watched/stats.total)*100);
+  return (
+    <div className="ry-stats">
+      <div className="ry-stat-cards">
+        <div className="ry-stat-card"><span className="ry-stat-value">{stats.total}</span><span className="ry-stat-label">登録動画</span></div>
+        <div className="ry-stat-card ry-stat-card--accent"><span className="ry-stat-value">{stats.thisWeek}</span><span className="ry-stat-label">今週完了</span></div>
+        <div className="ry-stat-card ry-stat-card--success"><span className="ry-stat-value">{stats.watched}</span><span className="ry-stat-label">視聴済み</span></div>
+        <div className="ry-stat-card ry-stat-card--streak"><span className="ry-stat-value">{stats.streak}</span><span className="ry-stat-label">日連続</span></div>
+      </div>
+      <div className="ry-stat-prog">
+        <div className="ry-stat-bar"><div className="ry-stat-fill" style={{ width: `${rate}%` }}/></div>
+        <span>{rate}% 完了（{stats.watched}/{stats.total}本）</span>
+      </div>
+    </div>
+  );
+}
+
+function Filters({ q, setQ, s, setS }) {
+  return (
+    <div className="ry-filters">
+      <input placeholder="ライブラリを検索..." value={q} onChange={e=>setQ(e.target.value)}/>
+      <select value={s} onChange={e=>setS(e.target.value)}>
+        <option value="all">すべて</option>
+        <option value="unwatched">未視聴</option>
+        <option value="watching">視聴中</option>
+        <option value="watched">視聴済</option>
+      </select>
+    </div>
+  );
+}
+
+function PlayerModal({ video, onClose }) {
+  if (!video) return null;
+  return (
+    <div className="ry-player-overlay" onClick={onClose}>
+      <div className="ry-player" onClick={e=>e.stopPropagation()}>
+        <div className="ry-player-session-bar">
+          <span className="ry-session-kind">ライブラリ</span>
+          <span className="ry-session-name">{video.channel}</span>
+          <span className="ry-session-progress">▶ 再生中</span>
+        </div>
+        <div className="ry-player-body">
+          <div className="ry-player-main">
+            <div className="ry-player-header">
+              <h3 className="ry-player-title">{video.title}</h3>
+              <div className="ry-player-header-actions">
+                <button className="ry-player-float-btn">▭</button>
+                <button className="ry-player-float-btn">✦ AI</button>
+                <button className="ry-player-close" onClick={onClose}>×</button>
+              </div>
+            </div>
+            <div className="ry-player-frame">
+              <img src={video.thumbnail} alt=""/>
+              <div className="ry-player-center">▶</div>
+            </div>
+            <div className="ry-playlist-controls">
+              <button className="ry-ctrl-btn">◂ 前へ</button>
+              <span className="ry-ctrl-progress">3 / 12</span>
+              <button className="ry-ctrl-btn">次へ ▸</button>
+            </div>
+          </div>
+          <aside className="ry-player-sidebar">
+            <div className="ry-sidebar-tabs">
+              <button className="ry-sidebar-tab active">再生リスト</button>
+              <button className="ry-sidebar-tab">メモ</button>
+            </div>
+            <div className="ry-playlist-items">
+              {MOCK_VIDEOS.map((v,i) => (
+                <div key={v.id} className={`ry-pl-item${v.id===video.id?' active':''}`}>
+                  <span className="ry-pl-num">{i+1}</span>
+                  <div className="ry-pl-thumb"/>
+                  <span className="ry-pl-title">{v.title}</span>
+                </div>
+              ))}
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AddVideoModal({ onClose, onAdd }) {
+  const [q,setQ] = useState('');
+  const mock = [
+    { id:'s1', title:'【Python】非同期処理 asyncio ガチ入門', channel:'コードラーニング', thumbnail:'https://img.youtube.com/vi/t5Bo1Je9EmE/mqdefault.jpg' },
+    { id:'s2', title:'Vim キーバインド 最低限これだけ', channel:'Vim School JP', thumbnail:'https://img.youtube.com/vi/IiwGbcd8S7I/mqdefault.jpg' },
+    { id:'s3', title:'Kubernetes ネットワーク超入門', channel:'Cloud Native Tokyo', thumbnail:'https://img.youtube.com/vi/5cNrTU6o3Fw/mqdefault.jpg' },
+  ];
+  return (
+    <div className="ry-modal-overlay" onClick={onClose}>
+      <div className="ry-modal ry-add-modal" onClick={e=>e.stopPropagation()}>
+        <div className="ry-add-header">
+          <h2>動画を追加</h2>
+          <button className="ry-player-close" onClick={onClose}>×</button>
+        </div>
+        <input className="ry-add-search" placeholder="YouTubeを検索 / URLを貼り付け" value={q} onChange={e=>setQ(e.target.value)} autoFocus/>
+        <div className="ry-add-results">
+          {mock.map(r => (
+            <div key={r.id} className="ry-add-item">
+              <img src={r.thumbnail} alt="" className="ry-add-thumb"/>
+              <div className="ry-add-info">
+                <div className="ry-add-title">{r.title}</div>
+                <div className="ry-add-channel">{r.channel}</div>
+              </div>
+              <button className="ry-add-btn" onClick={()=>onAdd(r)}>＋</button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LoginPage({ onLogin }) {
+  const [mode,setMode] = useState('login');
+  const [u,setU] = useState('');
+  const [p,setP] = useState('');
+  return (
+    <div className="ry-login-overlay">
+      <div className="ry-login-card">
+        <h1 className="ry-login-title">俺のYouTube大学</h1>
+        <h2 className="ry-login-subtitle">{mode==='login'?'ログイン':'新規登録'}</h2>
+        <form className="ry-login-form" onSubmit={e=>{e.preventDefault();onLogin(u||'kazu');}}>
+          <div className="ry-fg"><label>ユーザー名</label><input value={u} onChange={e=>setU(e.target.value)} placeholder="ユーザー名を入力" autoFocus/></div>
+          <div className="ry-fg"><label>パスワード</label><input type="password" value={p} onChange={e=>setP(e.target.value)} placeholder={mode==='register'?'6文字以上':'パスワードを入力'}/></div>
+          <button type="submit" className="ry-btn-primary ry-login-btn">{mode==='login'?'ログイン':'登録する'}</button>
+        </form>
+        <div className="ry-login-divider"><span>または</span></div>
+        <button type="button" className="ry-google-btn" onClick={()=>onLogin('kazu')}>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="18" height="18">
+            <path fill="#EA4335" d="M24 9.5c3.14 0 5.95 1.08 8.17 2.84l6.09-6.09C34.46 3.07 29.5 1 24 1 14.82 1 7.07 6.48 3.64 14.22l7.1 5.52C12.5 13.72 17.8 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.1-5.52C1.29 17.22 0 20.47 0 24c0 3.53 1.29 6.78 3.43 9.11l7.1-5.52z"/>
+            <path fill="#34A853" d="M24 47c5.94 0 10.9-1.97 14.56-5.33l-7.73-6c-2.02 1.37-4.58 2.18-6.83 2.18-6.19 0-11.49-4.22-13.36-9.91l-7.1 5.52C7.07 41.52 14.82 47 24 47z"/>
+          </svg>
+          Googleでログイン
+        </button>
+        <div className="ry-login-toggle">
+          {mode==='login'?'アカウントがない場合は ':'すでにアカウントをお持ちの場合は '}
+          <button type="button" className="ry-link-btn" onClick={()=>setMode(m=>m==='login'?'register':'login')}>
+            {mode==='login'?'新規登録':'ログイン'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [user,setUser] = useState('kazu');
+  const [tab,setTab] = useState('videos');
+  const [q,setQ] = useState('');
+  const [s,setS] = useState('all');
+  const [videos,setVideos] = useState(MOCK_VIDEOS);
+  const [player,setPlayer] = useState(null);
+  const [adding,setAdding] = useState(false);
+  const [menuId,setMenuId] = useState(null);
+  const [toasts,setToasts] = useState([]);
+
+  const toast = (message, type='info') => {
+    const id = Date.now() + Math.random();
+    setToasts(ts => [...ts, { id, message, type }]);
+    setTimeout(() => setToasts(ts => ts.filter(t => t.id !== id)), 2800);
+  };
+
+  if (!user) return <LoginPage onLogin={setUser}/>;
+
+  const filtered = videos.filter(v => {
+    if (s !== 'all' && v.status !== s) return false;
+    if (q && !v.title.includes(q)) return false;
+    return true;
+  });
+
+  return (
+    <div className="ry-app" onClick={()=>setMenuId(null)}>
+      <Header tab={tab} setTab={setTab} user={user}
+        onAdd={()=>setAdding(true)}
+        onStream={()=>toast('流し聴きモードはデモでは省略','info')}
+      />
+      <main className="ry-main">
+        {tab === 'videos' && <>
+          <StatsWidget stats={MOCK_STATS}/>
+          <Filters q={q} setQ={setQ} s={s} setS={setS}/>
+          {filtered.length === 0 ? (
+            <div className="ry-empty">該当する動画がありません。</div>
+          ) : (
+            <div className="ry-grid">
+              {filtered.map(v => (
+                <VideoCard key={v.id} video={v}
+                  onPlay={()=>setPlayer(v)}
+                  onToggleToday={()=>{
+                    setVideos(vs => vs.map(x => x.id===v.id?{...x,isToday:!x.isToday}:x));
+                    toast(v.isToday?'今日のキューから外しました':'今日のキューに追加','success');
+                  }}
+                  onMenu={()=>setMenuId(m => m===v.id?null:v.id)}
+                  menuOpen={menuId===v.id}
+                  onToast={toast}
+                />
+              ))}
+            </div>
+          )}
+        </>}
+        {tab === 'playlists' && (
+          <div className="ry-empty" style={{padding:'80px 0'}}>プレイリストビュー — UI Kit では動画タブを代表画面として実装しています。</div>
+        )}
+        {tab === 'notes' && (
+          <div className="ry-empty" style={{padding:'80px 0'}}>メモビュー — UI Kit では動画タブを代表画面として実装しています。</div>
+        )}
+      </main>
+      {player && <PlayerModal video={player} onClose={()=>setPlayer(null)}/>}
+      {adding && <AddVideoModal
+        onClose={()=>setAdding(false)}
+        onAdd={(r)=>{
+          const next = { id: Date.now(), title: r.title, channel: r.channel, thumbnail: r.thumbnail, status:'unwatched', tags:[] };
+          setVideos(vs => [next, ...vs]);
+          setAdding(false);
+          toast(`「${r.title}」を登録しました`,'success');
+        }}
+      />}
+      {toasts.length > 0 && (
+        <div className="ry-toast-container" aria-live="polite">
+          {toasts.map(t => (
+            <div key={t.id} className={`ry-toast ry-toast-${t.type}`}>
+              <span className="ry-toast-icon">{t.type==='success'?'✓':t.type==='error'?'✕':'ⓘ'}</span>
+              <span>{t.message}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

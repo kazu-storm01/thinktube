@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<link rel="stylesheet" href="../colors_and_type.css"/>
+<style>
+html,body{background:#f0f2f5}
+body{padding:16px;margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#222}
+body{background:#f0f2f5;padding:14px}
+.men{background:#fff;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.16);min-width:220px;padding:4px;display:inline-block}
+.men button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 12px;border:none;background:none;font-size:14px;color:#222;cursor:pointer;border-radius:4px;font-family:inherit}
+.men button svg{color:#9ca3af;flex-shrink:0}
+.men button.hov{background:#eef2ff}
+.men button.hov svg{color:#4f46e5}
+.men button.hov{color:#4f46e5}
+.men button.dan{color:#ef4444}
+.men button.dan svg{color:#ef4444}
+</style>
+</head>
+<body>
+<div class="men">
+      <button><svg viewBox="0 0 24 24" width="14" height="14"><path d="M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z" fill="currentColor"/></svg>プレイリストに追加</button>
+      <button class="hov"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm-7 13v4l7 4 7-4v-4l-7 4-7-4z" fill="currentColor"/></svg>AI学習（要約・クイズ）</button>
+      <button><svg viewBox="0 0 24 24" width="14" height="14"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg>編集</button>
+      <button class="dan"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" fill="currentColor"/></svg>削除</button>
+    </div>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<link rel="stylesheet" href="../colors_and_type.css"/>
+<style>
+html,body{background:#f0f2f5}
+body{padding:16px;margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#222}
+.g{display:flex;flex-direction:column;gap:12px;max-width:340px}
+.fg label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;color:#1f2937}
+.fg input,.fg select,.fg textarea{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:9px 12px;font-size:14px;outline:none;font-family:inherit;background:#fff}
+.fg input:focus{border-color:#4f46e5;box-shadow:0 0 0 2px #eef2ff}
+.fg textarea{min-height:60px;resize:vertical}
+</style>
+</head>
+<body>
+<div class="g">
+      <div class="fg"><label>ユーザー名</label><input placeholder="ユーザー名を入力" value="kazu" /></div>
+      <div class="fg"><label>メモ</label><textarea placeholder="学習メモ"></textarea></div>
+      <div class="fg"><label>状態</label><select><option>未視聴</option><option>視聴中</option></select></div>
+    </div>
+</body>
+</html>

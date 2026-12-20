@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>俺のYouTube大学 — 全体像</title>
+<link rel="stylesheet" href="ui_kits/app/styles.css"/>
+<style>
+  body{background:#e7eaf0;padding:40px 32px 72px;font-family:var(--font-family);color:var(--color-text-primary)}
+  .ovr-header{max-width:1700px;margin:0 auto 28px}
+  .ovr-header h1{font-size:28px;font-weight:700;letter-spacing:.5px;color:var(--color-text-heading);margin-bottom:6px}
+  .ovr-header p{font-size:14px;color:var(--color-text-secondary);max-width:720px;line-height:1.55}
+  .ovr-grid{max-width:1700px;margin:0 auto;display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
+  .ovr-cell{display:flex;flex-direction:column;gap:10px}
+  .ovr-label{display:flex;align-items:baseline;gap:10px;padding:0 2px}
+  .ovr-label .num{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--color-accent);letter-spacing:1px}
+  .ovr-label .ttl{font-size:13px;font-weight:600;color:var(--color-text-heading)}
+  .ovr-label .sub{font-size:12px;color:var(--color-text-muted)}
+  .ovr-frame{background:#fff;border-radius:14px;box-shadow:0 8px 28px rgba(20,25,40,.12);overflow:hidden;position:relative;isolation:isolate}
+  .ovr-frame.dark{background:#0b1220}
+
+  /* size variants */
+  .sz-full{grid-column:span 12;height:780px}
+  .sz-half{grid-column:span 6;height:520px}
+  .sz-third{grid-column:span 4;height:580px}
+  .sz-phone{grid-column:span 3;height:640px}
+
+  /* phone frame */
+  .phone{max-width:320px;margin:20px auto;background:#1a1a2e;border-radius:28px;padding:8px;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+  .phone-scr{background:#f0f2f5;border-radius:22px;height:560px;overflow:hidden;position:relative}
+  .phone-status{height:28px;background:#1a1a2e;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:#fff;font-size:11px;font-weight:600}
+  .phone-status::before{content:'9:41'}
+  .phone-status::after{content:'●●● 100%';letter-spacing:.5px;opacity:.8}
+
+  /* mini mock utilities */
+  .mini{padding:14px;display:flex;flex-direction:column;gap:12px;height:100%;overflow:hidden}
+  .mini-hd{background:#1a1a2e;color:#fff;padding:10px 14px;border-radius:10px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
+  .mini-hd .tile{width:22px;height:22px;background:#4f46e5;border-radius:5px;flex-shrink:0;position:relative}
+  .mini-hd .tile::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:0;height:0;border-left:5px solid #fff;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent}
+  .mini-hd .gap{flex:1}
+  .mini-hd .chip{background:rgba(255,255,255,.15);padding:3px 9px;border-radius:999px;font-size:10px;font-weight:500}
+
+  .mini-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .mini-stats .c{background:#fff;border-radius:8px;padding:8px 10px;box-shadow:var(--shadow-sm)}
+  .mini-stats .c b{font-size:16px;font-weight:700;color:#1f2937;display:block;line-height:1.1}
+  .mini-stats .c s{font-size:10px;color:#6b7280;text-decoration:none}
+  .mini-stats .c.a{background:#eef2ff}.c.a b{color:#4338ca}
+  .mini-stats .c.s{background:#d1fae5}.c.s b{color:#065f46}
+  .mini-stats .c.w{background:#fef3c7}.c.w b{color:#78350f}
+
+  .mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .mini-card{background:#fff;border-radius:8px;box-shadow:var(--shadow-sm);overflow:hidden;display:flex;flex-direction:column}
+  .mini-card .t{aspect-ratio:16/9;background:linear-gradient(135deg,#3b3f73,#1a1a2e);position:relative}
+  .mini-card .t::after{content:'▶';position:absolute;inset:0;display:grid;place-items:center;color:transparent;font-size:20px;background:rgba(0,0,0,0);transition:.2s}
+  .mini-card:hover .t::after{background:rgba(0,0,0,.4);color:#fff}
+  .mini-card .sb{position:absolute;top:4px;right:4px;padding:1px 5px;border-radius:999px;font-size:9px;font-weight:600}
+  .mini-card .done{background:#d1fae5;color:#065f46}
+  .mini-card .unw{background:#fef3c7;color:#78350f}
+  .mini-card .wat{background:#dbeafe;color:#1e40af}
+  .mini-card .b{padding:6px 8px 8px;font-size:11px;line-height:1.3;color:#1f2937;font-weight:600;height:40px;overflow:hidden}
+
+  /* login */
+  .mini-login{background:#f0f2f5;display:flex;align-items:center;justify-content:center;height:100%;padding:20px}
+  .mini-login .card{background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(0,0,0,.1);padding:24px;width:100%;max-width:260px;text-align:center}
+  .mini-login h2{font-size:18px;font-weight:700;color:#1f2937;margin-bottom:4px}
+  .mini-login .sub{font-size:12px;color:#888;margin-bottom:16px}
+  .mini-login input{width:100%;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:12px;margin-bottom:8px;outline:none}
+  .mini-login .btn{width:100%;background:#4f46e5;color:#fff;border:none;border-radius:6px;padding:9px;font-size:13px;font-weight:600}
+  .mini-login .div{margin:12px 0 10px;font-size:10px;color:#9ca3af}
+  .mini-login .gbtn{width:100%;border:1px solid #d1d5db;border-radius:6px;padding:7px;font-size:12px;background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;color:#3c4043}
+
+  /* player */
+  .mini-player{background:#000;height:100%;display:flex;flex-direction:column;color:#fff}
+  .mini-player .sess{padding:6px 12px;background:rgba(0,0,0,.5);font-size:10px;display:flex;gap:8px;align-items:center;border-bottom:1px solid rgba(255,255,255,.08)}
+  .mini-player .sess .k{color:#a5b4fc;font-weight:700}
+  .mini-player .sess .n{flex:1;color:rgba(255,255,255,.75)}
+  .mini-player .sess .p{background:rgba(165,180,252,.12);padding:1px 8px;border-radius:999px;font-weight:600}
+  .mini-player .body{display:flex;flex:1;min-height:0}
+  .mini-player .main{flex:1;display:flex;flex-direction:column}
+  .mini-player .hd{background:#1a1a2e;padding:8px 10px;display:flex;gap:6px;font-size:10px;color:#fff;align-items:center}
+  .mini-player .hd b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .mini-player .hd button{background:rgba(255,255,255,.1);color:#ccc;padding:2px 6px;border-radius:4px;font-size:9px;border:none}
+  .mini-player .frame{flex:1;background:linear-gradient(135deg,#3b3f73,#1a1a2e);position:relative;display:grid;place-items:center}
+  .mini-player .frame::after{content:'▶';font-size:32px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+  .mini-player .ctrls{background:#1a1a2e;display:flex;justify-content:center;gap:12px;padding:6px;font-size:10px;color:#fff}
+  .mini-player .ctrls button{background:rgba(255,255,255,.1);padding:3px 9px;border-radius:4px;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:10px}
+  .mini-player .side{width:140px;background:#1a1a2e;border-left:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;overflow:hidden}
+  .mini-player .side .tabs{display:flex;border-bottom:1px solid rgba(255,255,255,.1);font-size:10px}
+  .mini-player .side .tabs button{flex:1;padding:6px 2px;color:rgba(255,255,255,.5);background:none;border:none;border-bottom:2px solid transparent;font-weight:600}
+  .mini-player .side .tabs .on{color:#fff;border-bottom-color:#a5b4fc;background:rgba(165,180,252,.06)}
+  .mini-player .side .list{flex:1;overflow:hidden}
+  .mini-player .side .it{display:flex;gap:4px;padding:5px 6px;font-size:9px;color:rgba(255,255,255,.7);border-bottom:1px solid #222;align-items:center}
+  .mini-player .side .it.on{background:#2d2b55;color:#fff}
+  .mini-player .side .it .n{color:#888;font-size:8px;width:10px}
+  .mini-player .side .it .tt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* add modal */
+  .mini-add{background:rgba(0,0,0,.45);height:100%;display:flex;align-items:center;justify-content:center;padding:16px}
+  .mini-add .m{background:#fff;border-radius:12px;width:100%;max-width:300px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .mini-add .hd{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;color:#1f2937}
+  .mini-add .hd .x{color:#aaa;font-size:16px;background:none;border:none}
+  .mini-add input{border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:11px;outline:none}
+  .mini-add .it{display:flex;gap:6px;align-items:center;padding:5px;border:1px solid #e5e7eb;border-radius:6px}
+  .mini-add .it .th{width:40px;aspect-ratio:16/9;background:linear-gradient(135deg,#3b3f73,#1a1a2e);border-radius:3px;flex-shrink:0}
+  .mini-add .it .info{flex:1;min-width:0}
+  .mini-add .it .tt{font-size:10px;font-weight:600;color:#1f2937;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mini-add .it .ch{font-size:9px;color:#9ca3af}
+  .mini-add .it .pl{width:22px;height:22px;border-radius:999px;border:1.5px solid #4f46e5;background:#fff;color:#4f46e5;font-size:12px;flex-shrink:0}
+
+  /* empty state */
+  .mini-empty{display:flex;align-items:center;justify-content:center;height:100%;color:#9ca3af;font-size:13px;text-align:center;padding:20px;flex-direction:column;gap:12px}
+  .mini-empty .bk{font-size:44px;opacity:.3}
+
+  /* mobile surfaces */
+  .m-head{background:#1a1a2e;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+  .m-head .tile{width:20px;height:20px;background:#4f46e5;border-radius:4px;position:relative;flex-shrink:0}
+  .m-head .tile::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:0;height:0;border-left:5px solid #fff;border-top:3px solid transparent;border-bottom:3px solid transparent}
+  .m-list{padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+  .m-card{background:#fff;border-radius:10px;box-shadow:var(--shadow-sm);overflow:hidden}
+  .m-card .t{aspect-ratio:16/9;background:linear-gradient(135deg,#3b3f73,#1a1a2e);position:relative}
+  .m-card .tt{padding:6px 10px 8px;font-size:12px;font-weight:600;line-height:1.35;color:#1f2937}
+  .m-bnav{position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e5e7eb;display:grid;grid-template-columns:repeat(3,1fr);height:48px}
+  .m-bnav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#9ca3af;font-size:9px;font-weight:600}
+  .m-bnav .on{color:#4f46e5}
+  .m-bnav svg{width:18px;height:18px}
+  .m-fab{position:absolute;bottom:64px;right:14px;width:48px;height:48px;border-radius:999px;background:#4f46e5;color:#fff;border:none;box-shadow:0 8px 20px rgba(79,70,229,.35);font-size:22px;line-height:1;display:grid;place-items:center}
+
+  /* dark dashboard */
+  .dk-bg{background:#0b1220;color:#e5e7eb;height:100%;display:flex;flex-direction:column}
+  .dk-hd{background:#0f172a;padding:10px 16px;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;color:#fff;border-bottom:1px solid #1f2940}
+  .dk-hd .tile{width:22px;height:22px;background:#818cf8;border-radius:5px;position:relative;flex-shrink:0}
+  .dk-hd .tile::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:0;height:0;border-left:5px solid #fff;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent}
+  .dk-hd .gap{flex:1}
+  .dk-hd .chip{background:rgba(129,140,248,.15);color:#c7d2fe;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:500;border:1px solid rgba(129,140,248,.3)}
+  .dk-body{padding:14px;display:flex;flex-direction:column;gap:12px;flex:1;overflow:hidden}
+  .dk-body .mini-stats .c{background:#162033;box-shadow:none;border:1px solid #1f2940}
+  .dk-body .mini-stats .c b{color:#f3f4f6}
+  .dk-body .mini-stats .c s{color:#a3acbd}
+  .dk-body .mini-stats .c.a{background:#1e2344;border-color:#2d3666}
+  .dk-body .mini-stats .c.a b{color:#a5b4fc}
+  .dk-body .mini-stats .c.s{background:#0f3a28;border-color:#1a5a3c}
+  .dk-body .mini-stats .c.s b{color:#6ee7b7}
+  .dk-body .mini-stats .c.w{background:#3a2a10;border-color:#5e4420}
+  .dk-body .mini-stats .c.w b{color:#fde68a}
+  .dk-body .mini-grid .mini-card{background:#162033;border:1px solid #1f2940;box-shadow:none}
+  .dk-body .mini-grid .mini-card .b{color:#e5e7eb}
+
+  /* caption */
+  .foot{max-width:1700px;margin:36px auto 0;font-size:12px;color:#9ca3af;text-align:center;line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="ovr-header">
+  <h1>俺のYouTube大学 — 全体像</h1>
+  <p>主要画面の俯瞰ビュー。実物のインタラクティブ版は <code>ui_kits/app/index.html</code> で触れます。ここでは「どんな画面があり、どのトーンで揃っているか」を一望できるよう配置しています。</p>
+</div>
+
+<div class="ovr-grid">
+
+  <!-- 1. Main library — hero -->
+  <div class="ovr-cell sz-full">
+    <div class="ovr-label">
+      <span class="num">01</span><span class="ttl">動画ライブラリ（デスクトップ）</span>
+      <span class="sub">ヘッダー · 統計 · グリッド — メインの動画タブ</span>
+    </div>
+    <div class="ovr-frame">
+      <div class="mini">
+        <div class="mini-hd">
+          <span class="tile"></span>俺のYouTube大学
+          <span class="gap"></span>
+          <span class="chip" style="background:rgba(255,255,255,.15)">動画</span>
+          <span class="chip" style="opacity:.55">プレイリスト</span>
+          <span class="chip" style="opacity:.55">メモ</span>
+          <span class="gap"></span>
+          <span class="chip" style="background:#4f46e5">＋ 追加</span>
+          <span class="chip" style="background:rgba(79,70,229,.3);border:1px solid rgba(165,180,252,.5)">▶ 流し聴き</span>
+          <span class="chip" style="border:1px solid rgba(255,255,255,.25);background:transparent">kazu</span>
+        </div>
+        <div class="mini-stats">
+          <div class="c"><b>48</b><s>登録動画</s></div>
+          <div class="c a"><b>5</b><s>今週完了</s></div>
+          <div class="c s"><b>23</b><s>視聴済み</s></div>
+          <div class="c w"><b>7</b><s>日連続</s></div>
+        </div>
+        <div class="mini-grid" style="grid-template-columns:repeat(4,1fr);gap:12px;flex:1">
+          <div class="mini-card"><div class="t"><span class="sb wat">視聴中</span></div><div class="b">【React解説】useEffect完全攻略</div></div>
+          <div class="mini-card"><div class="t"><span class="sb unw">未視聴</span></div><div class="b">TypeScript 型レベルプログラミング入門</div></div>
+          <div class="mini-card"><div class="t"><span class="sb done">視聴済</span></div><div class="b">Transformer を絵で理解する</div></div>
+          <div class="mini-card"><div class="t"><span class="sb unw">未視聴</span></div><div class="b">CSS Grid 実践レイアウト10本ノック</div></div>
+          <div class="mini-card"><div class="t"><span class="sb wat">視聴中</span></div><div class="b">Rust ではじめるシステムプログラミング</div></div>
+          <div class="mini-card"><div class="t"><span class="sb done">視聴済</span></div><div class="b">DB設計の基本 — 正規化と非正規化</div></div>
+          <div class="mini-card"><div class="t"><span class="sb unw">未視聴</span></div><div class="b">Python 非同期処理 asyncio ガチ入門</div></div>
+          <div class="mini-card"><div class="t"><span class="sb unw">未視聴</span></div><div class="b">Vim キーバインド 最低限これだけ</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Player -->
+  <div class="ovr-cell sz-half">
+    <div class="ovr-label">
+      <span class="num">02</span><span class="ttl">全画面プレイヤー</span>
+      <span class="sub">プレイリスト連続再生 + 右サイドバー</span>
+    </div>
+    <div class="ovr-frame dark">
+      <div class="mini-player">
+        <div class="sess">
+          <span class="k">プレイリスト</span>
+          <span class="n">React 完全攻略</span>
+          <span class="p">3 / 12</span>
+        </div>
+        <div class="body">
+          <div class="main">
+            <div class="hd"><b>useEffect の依存配列を完全に理解する</b><button>▭</button><button>✦ AI</button><button>×</button></div>
+            <div class="frame"></div>
+            <div class="ctrls"><button>◂ 前へ</button><span>3 / 12</span><button>次へ ▸</button></div>
+          </div>
+          <div class="side">
+            <div class="tabs"><button class="on">再生リスト</button><button>メモ</button></div>
+            <div class="list">
+              <div class="it"><span class="n">1</span><span class="tt">Reactの基礎</span></div>
+              <div class="it"><span class="n">2</span><span class="tt">Props と State</span></div>
+              <div class="it on"><span class="n">3</span><span class="tt">useEffect 完全攻略</span></div>
+              <div class="it"><span class="n">4</span><span class="tt">カスタムフック</span></div>
+              <div class="it"><span class="n">5</span><span class="tt">Context で状態共有</span></div>
+              <div class="it"><span class="n">6</span><span class="tt">パフォーマンス最適化</span></div>
+              <div class="it"><span class="n">7</span><span class="tt">テスト入門</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Add modal -->
+  <div class="ovr-cell sz-half">
+    <div class="ovr-label">
+      <span class="num">03</span><span class="ttl">動画を追加モーダル</span>
+      <span class="sub">YouTube検索 / URL貼り付け</span>
+    </div>
+    <div class="ovr-frame" style="background:#f0f2f5">
+      <div class="mini" style="padding:0;position:relative">
+        <!-- faded bg of library -->
+        <div style="position:absolute;inset:0;padding:14px;opacity:.35;pointer-events:none">
+          <div class="mini-hd"><span class="tile"></span>俺のYouTube大学<span class="gap"></span></div>
+          <div class="mini-grid" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
+            <div class="mini-card"><div class="t"></div><div class="b">【React解説】useEffect完全攻略</div></div>
+            <div class="mini-card"><div class="t"></div><div class="b">TypeScript 型レベル入門</div></div>
+            <div class="mini-card"><div class="t"></div><div class="b">Transformer を絵で理解する</div></div>
+          </div>
+        </div>
+        <div class="mini-add" style="position:relative">
+          <div class="m">
+            <div class="hd">動画を追加<button class="x">×</button></div>
+            <input placeholder="YouTubeを検索 / URLを貼り付け" value="asyncio"/>
+            <div class="it"><div class="th"></div><div class="info"><div class="tt">【Python】非同期処理 asyncio ガチ入門</div><div class="ch">コードラーニング</div></div><button class="pl">＋</button></div>
+            <div class="it"><div class="th"></div><div class="info"><div class="tt">asyncio と concurrent.futures 比較</div><div class="ch">PyDev Japan</div></div><button class="pl">＋</button></div>
+            <div class="it"><div class="th"></div><div class="info"><div class="tt">実践 async/await パターン集</div><div class="ch">Dev Academy</div></div><button class="pl">＋</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Login -->
+  <div class="ovr-cell sz-third">
+    <div class="ovr-label">
+      <span class="num">04</span><span class="ttl">ログイン / 新規登録</span>
+      <span class="sub">ユーザー名 + Google OAuth</span>
+    </div>
+    <div class="ovr-frame">
+      <div class="mini-login">
+        <div class="card">
+          <h2>俺のYouTube大学</h2>
+          <div class="sub">ログイン</div>
+          <input placeholder="ユーザー名を入力" value="kazu"/>
+          <input type="password" placeholder="パスワードを入力"/>
+          <button class="btn">ログイン</button>
+          <div class="div">または</div>
+          <button class="gbtn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="14" height="14">
+              <path fill="#EA4335" d="M24 9.5c3.14 0 5.95 1.08 8.17 2.84l6.09-6.09C34.46 3.07 29.5 1 24 1 14.82 1 7.07 6.48 3.64 14.22l7.1 5.52C12.5 13.72 17.8 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.1-5.52C1.29 17.22 0 20.47 0 24c0 3.53 1.29 6.78 3.43 9.11l7.1-5.52z"/>
+              <path fill="#34A853" d="M24 47c5.94 0 10.9-1.97 14.56-5.33l-7.73-6c-2.02 1.37-4.58 2.18-6.83 2.18-6.19 0-11.49-4.22-13.36-9.91l-7.1 5.52C7.07 41.52 14.82 47 24 47z"/>
+            </svg>
+            Googleでログイン
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Empty state -->
+  <div class="ovr-cell sz-third">
+    <div class="ovr-label">
+      <span class="num">05</span><span class="ttl">空状態</span>
+      <span class="sub">初回起動 — 動画ゼロ</span>
+    </div>
+    <div class="ovr-frame">
+      <div class="mini">
+        <div class="mini-hd"><span class="tile"></span>俺のYouTube大学<span class="gap"></span><span class="chip" style="background:#4f46e5">＋ 追加</span></div>
+        <div class="mini-empty">
+          <div class="bk">＋</div>
+          <div>動画がまだありません。</div>
+          <div style="font-size:11px;color:#9ca3af">＋追加 から YouTubeの URL を貼り付けて、学習ライブラリを作りはじめよう。</div>
+          <button style="background:#4f46e5;color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:600;margin-top:4px">はじめる</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Toast stack -->
+  <div class="ovr-cell sz-third">
+    <div class="ovr-label">
+      <span class="num">06</span><span class="ttl">トーストスタック</span>
+      <span class="sub">通知 — success / error / info</span>
+    </div>
+    <div class="ovr-frame">
+      <div class="mini" style="background:#f0f2f5;justify-content:flex-end;align-items:flex-end;padding:20px">
+        <div style="display:flex;flex-direction:column;gap:8px;width:100%;max-width:280px">
+          <div style="background:#065f46;color:#fff;padding:10px 14px;border-radius:8px;box-shadow:var(--shadow-lg);display:flex;gap:8px;font-size:13px"><span>✓</span><span>「学習中」プレイリストに追加しました</span></div>
+          <div style="background:#dc2626;color:#fff;padding:10px 14px;border-radius:8px;box-shadow:var(--shadow-lg);display:flex;gap:8px;font-size:13px"><span>✕</span><span>動画の取得に失敗しました</span></div>
+          <div style="background:#1a1a2e;color:#fff;padding:10px 14px;border-radius:8px;box-shadow:var(--shadow-lg);display:flex;gap:8px;font-size:13px"><span>ⓘ</span><span>視聴位置を保存しました</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7-10. Mobile surfaces -->
+  <div class="ovr-cell sz-phone">
+    <div class="ovr-label">
+      <span class="num">07</span><span class="ttl">モバイル — 一覧</span>
+      <span class="sub">bottom-nav + FAB</span>
+    </div>
+    <div class="ovr-frame" style="background:#e7eaf0">
+      <div class="phone">
+        <div class="phone-scr">
+          <div class="phone-status"></div>
+          <div class="m-head"><span class="tile"></span>俺のYouTube大学</div>
+          <div class="m-list">
+            <div class="m-card"><div class="t"><span class="sb wat" style="position:absolute;top:6px;right:6px;background:#dbeafe;color:#1e40af;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:600">視聴中</span></div><div class="tt">【React解説】useEffect完全攻略</div></div>
+            <div class="m-card"><div class="t"><span class="sb unw" style="position:absolute;top:6px;right:6px;background:#fef3c7;color:#78350f;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:600">未視聴</span></div><div class="tt">TypeScript 型レベルプログラミング入門</div></div>
+            <div class="m-card"><div class="t"><span class="sb done" style="position:absolute;top:6px;right:6px;background:#d1fae5;color:#065f46;padding:2px 6px;border-radius:999px;font-size:10px;font-weight:600">視聴済</span></div><div class="tt">Transformer を絵で理解する</div></div>
+          </div>
+          <button class="m-fab">＋</button>
+          <div class="m-bnav">
+            <button class="on"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg>動画</button>
+            <button><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 10h12v2H4v-2zm0-4h12v2H4V6zm0 8h8v2H4v-2zm10 0v6l5-3-5-3z"/></svg>リスト</button>
+            <button><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h12v-2H3v2zM3 6v2h18V6H3zm0 7h18v-2H3v2z"/></svg>メモ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ovr-cell sz-phone">
+    <div class="ovr-label">
+      <span class="num">08</span><span class="ttl">モバイル — プレイヤー</span>
+      <span class="sub">下部シート — メモ切替</span>
+    </div>
+    <div class="ovr-frame" style="background:#e7eaf0">
+      <div class="phone">
+        <div class="phone-scr" style="background:#000">
+          <div class="phone-status"></div>
+          <div style="background:rgba(0,0,0,.5);padding:4px 12px;font-size:9px;color:#fff;display:flex;gap:6px;align-items:center;border-bottom:1px solid rgba(255,255,255,.08)"><span style="color:#a5b4fc;font-weight:700">プレイリスト</span><span style="flex:1;color:rgba(255,255,255,.7)">React 完全攻略</span><span style="background:rgba(165,180,252,.12);padding:1px 6px;border-radius:999px;font-weight:600">3 / 12</span></div>
+          <div style="background:linear-gradient(135deg,#3b3f73,#1a1a2e);aspect-ratio:16/9;display:grid;place-items:center;color:#fff;font-size:36px;text-shadow:0 2px 8px rgba(0,0,0,.6)">▶</div>
+          <div style="background:#fff;border-radius:14px 14px 0 0;padding:10px 14px;margin-top:-8px;position:relative">
+            <div style="width:36px;height:4px;background:#d1d5db;border-radius:2px;margin:0 auto 10px"></div>
+            <div style="display:flex;gap:4px;border-bottom:1px solid #e5e7eb;margin-bottom:10px">
+              <button style="flex:1;padding:6px;font-size:11px;color:#9ca3af;background:none;border:none;border-bottom:2px solid transparent">再生リスト</button>
+              <button style="flex:1;padding:6px;font-size:11px;color:#4f46e5;background:none;border:none;border-bottom:2px solid #4f46e5;font-weight:600">メモ</button>
+              <button style="flex:1;padding:6px;font-size:11px;color:#9ca3af;background:none;border:none;border-bottom:2px solid transparent">✦ AI</button>
+            </div>
+            <div style="font-size:11px;color:#1f2937;line-height:1.5">
+              useEffect の第2引数は「いつ再実行するか」の宣言。空配列なら初回マウント時のみ。依存に入れた値が変わるたびに cleanup → effect の順で走る...
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ovr-cell sz-phone">
+    <div class="ovr-label">
+      <span class="num">09</span><span class="ttl">モバイル — 追加FAB</span>
+      <span class="sub">bottom sheet — 検索</span>
+    </div>
+    <div class="ovr-frame" style="background:#e7eaf0">
+      <div class="phone">
+        <div class="phone-scr">
+          <div class="phone-status"></div>
+          <div class="m-head"><span class="tile"></span>俺のYouTube大学</div>
+          <div class="m-list" style="opacity:.3">
+            <div class="m-card"><div class="t"></div><div class="tt">【React解説】useEffect完全攻略</div></div>
+            <div class="m-card"><div class="t"></div><div class="tt">TypeScript 型レベル入門</div></div>
+          </div>
+          <div style="position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:14px 14px 0 0;padding:12px;box-shadow:0 -8px 24px rgba(0,0,0,.15)">
+            <div style="width:36px;height:4px;background:#d1d5db;border-radius:2px;margin:0 auto 12px"></div>
+            <div style="font-size:14px;font-weight:700;margin-bottom:10px;color:#1f2937">動画を追加</div>
+            <input style="width:100%;border:1px solid #d1d5db;border-radius:6px;padding:7px 10px;font-size:11px;margin-bottom:10px;outline:none" placeholder="YouTubeを検索 / URL貼り付け" value="Rust"/>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;gap:6px;padding:5px;border:1px solid #e5e7eb;border-radius:6px"><div style="width:44px;aspect-ratio:16/9;background:linear-gradient(135deg,#3b3f73,#1a1a2e);border-radius:3px;flex-shrink:0"></div><div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600;color:#1f2937;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Rust ではじめるシステム...</div><div style="font-size:9px;color:#9ca3af">Systems Japan</div></div><button style="width:22px;height:22px;border-radius:999px;border:1.5px solid #4f46e5;background:#fff;color:#4f46e5;font-size:12px">＋</button></div>
+              <div style="display:flex;gap:6px;padding:5px;border:1px solid #e5e7eb;border-radius:6px"><div style="width:44px;aspect-ratio:16/9;background:linear-gradient(135deg,#3b3f73,#1a1a2e);border-radius:3px;flex-shrink:0"></div><div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600;color:#1f2937;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Rust 所有権の考え方</div><div style="font-size:9px;color:#9ca3af">RustAcademy JP</div></div><button style="width:22px;height:22px;border-radius:999px;border:1.5px solid #4f46e5;background:#fff;color:#4f46e5;font-size:12px">＋</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ovr-cell sz-phone">
+    <div class="ovr-label">
+      <span class="num">10</span><span class="ttl">モバイル — ログイン</span>
+      <span class="sub">縦向き</span>
+    </div>
+    <div class="ovr-frame" style="background:#e7eaf0">
+      <div class="phone">
+        <div class="phone-scr">
+          <div class="phone-status"></div>
+          <div class="mini-login" style="height:calc(100% - 28px);padding:16px">
+            <div class="card" style="padding:20px;max-width:100%">
+              <h2 style="font-size:16px">俺のYouTube大学</h2>
+              <div class="sub">新規登録</div>
+              <input placeholder="ユーザー名" value=""/>
+              <input type="password" placeholder="パスワード（6文字以上）"/>
+              <button class="btn">登録する</button>
+              <div class="div">または</div>
+              <button class="gbtn">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="14" height="14">
+                  <path fill="#EA4335" d="M24 9.5c3.14 0 5.95 1.08 8.17 2.84l6.09-6.09C34.46 3.07 29.5 1 24 1 14.82 1 7.07 6.48 3.64 14.22l7.1 5.52C12.5 13.72 17.8 9.5 24 9.5z"/>
+                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.1-5.52C1.29 17.22 0 20.47 0 24c0 3.53 1.29 6.78 3.43 9.11l7.1-5.52z"/>
+                  <path fill="#34A853" d="M24 47c5.94 0 10.9-1.97 14.56-5.33l-7.73-6c-2.02 1.37-4.58 2.18-6.83 2.18-6.19 0-11.49-4.22-13.36-9.91l-7.1 5.52C7.07 41.52 14.82 47 24 47z"/>
+                </svg>
+                Googleで登録
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Dark theme -->
+  <div class="ovr-cell sz-full">
+    <div class="ovr-label">
+      <span class="num">11</span><span class="ttl">ダークテーマ</span>
+      <span class="sub">同じライブラリを <code>data-theme="dark"</code> で切替</span>
+    </div>
+    <div class="ovr-frame dark">
+      <div class="dk-bg">
+        <div class="dk-hd">
+          <span class="tile"></span>俺のYouTube大学
+          <span class="gap"></span>
+          <span class="chip">動画</span>
+          <span style="padding:3px 9px;border-radius:999px;font-size:10px;font-weight:500;color:#a3acbd;opacity:.6">プレイリスト</span>
+          <span style="padding:3px 9px;border-radius:999px;font-size:10px;font-weight:500;color:#a3acbd;opacity:.6">メモ</span>
+          <span class="gap"></span>
+          <span style="background:#818cf8;color:#0b1220;padding:3px 9px;border-radius:6px;font-size:10px;font-weight:700">＋ 追加</span>
+          <span style="background:rgba(129,140,248,.15);color:#c7d2fe;padding:3px 9px;border-radius:999px;font-size:10px;border:1px solid rgba(129,140,248,.3)">▶ 流し聴き</span>
+          <span style="border:1px solid #3a4866;color:#a3acbd;padding:3px 9px;border-radius:999px;font-size:10px">kazu</span>
+        </div>
+        <div class="dk-body">
+          <div class="mini-stats">
+            <div class="c"><b>48</b><s>登録動画</s></div>
+            <div class="c a"><b>5</b><s>今週完了</s></div>
+            <div class="c s"><b>23</b><s>視聴済み</s></div>
+            <div class="c w"><b>7</b><s>日連続</s></div>
+          </div>
+          <div class="mini-grid" style="grid-template-columns:repeat(4,1fr);gap:12px;flex:1">
+            <div class="mini-card"><div class="t"><span class="sb wat" style="position:absolute;top:4px;right:4px;padding:1px 5px;border-radius:999px;font-size:9px;font-weight:600;background:#1e3a5f;color:#93c5fd">視聴中</span></div><div class="b">【React解説】useEffect完全攻略</div></div>
+            <div class="mini-card"><div class="t"><span class="sb unw" style="position:absolute;top:4px;right:4px;padding:1px 5px;border-radius:999px;font-size:9px;font-weight:600;background:#3a2a10;color:#fde68a">未視聴</span></div><div class="b">TypeScript 型レベルプログラミング入門</div></div>
+            <div class="mini-card"><div class="t"><span class="sb done" style="position:absolute;top:4px;right:4px;padding:1px 5px;border-radius:999px;font-size:9px;font-weight:600;background:#0f3a28;color:#6ee7b7">視聴済</span></div><div class="b">Transformer を絵で理解する</div></div>
+            <div class="mini-card"><div class="t"><span class="sb unw" style="position:absolute;top:4px;right:4px;padding:1px 5px;border-radius:999px;font-size:9px;font-weight:600;background:#3a2a10;color:#fde68a">未視聴</span></div><div class="b">CSS Grid 実践レイアウト10本ノック</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="foot">
+  主要画面 11 面 — デスクトップ5 + モバイル4 + ダーク1 + ヒーロー1。インタラクティブ版 → <code>ui_kits/app/index.html</code>
+</div>
+
+</body>
+</html>

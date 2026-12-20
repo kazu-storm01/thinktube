@@ -1,0 +1,98 @@
+﻿name: Deploy
+
+# VPS 停止に伴い自動デプロイを停止中（2026-10）。再開するときはこの on: を
+# workflow_run（workflows: [CI], branches: [main], types: [completed]）に戻す。
+# 手動実行しても下の if 条件（workflow_run 成功時のみ）でジョブはスキップされる。
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: rocky
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script_stop: true
+          script: |
+            set -eu
+            TARGET_SHA="${{ github.event.workflow_run.head_sha }}"
+            cd /home/rocky/mypowerapp
+            # VPS→GitHub を SSH 利用にした初回でも Host key エラーにならないようにする
+            mkdir -p ~/.ssh
+            chmod 700 ~/.ssh
+            ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null || true
+            git fetch origin main
+
+            LATEST_SHA="$(git rev-parse origin/main)"
+            DEPLOY_SHA="$TARGET_SHA"
+            if [ "$TARGET_SHA" != "$LATEST_SHA" ]; then
+              if ! git merge-base --is-ancestor "$TARGET_SHA" "$LATEST_SHA"; then
+                echo "Skip deploy: CI target $TARGET_SHA is not an ancestor of origin/main $LATEST_SHA"
+                exit 0
+              fi
+
+              NON_README_CHANGES="$(git diff --name-only "$TARGET_SHA" "$LATEST_SHA" -- . ':(exclude)README.md')"
+              if [ -n "$NON_README_CHANGES" ]; then
+                echo "Skip deploy: origin/main contains untested changes after $TARGET_SHA"
+                printf '%s\n' "$NON_README_CHANGES"
+                exit 0
+              fi
+
+              echo "Deploy latest origin/main because changes after CI are limited to README.md"
+              DEPLOY_SHA="$LATEST_SHA"
+            fi
+
+            git checkout main
+            PREVIOUS_SHA="$(git rev-parse HEAD)"
+            git reset --hard "$DEPLOY_SHA"
+
+            BACKUP_DIR="/home/rocky/mypowerapp/data/backups"
+            BACKUP_NAME="videos-$(date -u +%Y%m%dT%H%M%SZ).db"
+            mkdir -p "$BACKUP_DIR"
+            if [ -f "/home/rocky/mypowerapp/data/videos.db" ]; then
+              if sudo docker compose ps --services --status running | grep -qx app; then
+                sudo docker compose exec -T app node -e "const Database=require('better-sqlite3'); const db=new Database('/data/videos.db'); (async()=>{try{await db.backup('/data/backups/${BACKUP_NAME}');}finally{db.close();}})().catch(e=>{console.error(e); process.exit(1);});"
+              else
+                sudo docker compose run --rm --no-deps app node -e "const Database=require('better-sqlite3'); const db=new Database('/data/videos.db'); (async()=>{try{await db.backup('/data/backups/${BACKUP_NAME}');}finally{db.close();}})().catch(e=>{console.error(e); process.exit(1);});"
+              fi
+              find "$BACKUP_DIR" -name 'videos-*.db' -type f -mtime +14 -delete
+            else
+              echo "DB backup skipped: /home/rocky/mypowerapp/data/videos.db does not exist yet"
+            fi
+
+            sudo docker compose up -d --build --remove-orphans
+
+            wait_for_health() {
+              for _ in $(seq 1 12); do
+                if curl -fsS http://127.0.0.1:3003/health >/dev/null; then
+                  return 0
+                fi
+                sleep 5
+              done
+              return 1
+            }
+
+            if ! wait_for_health; then
+              echo "Health check failed for $DEPLOY_SHA; rolling back to $PREVIOUS_SHA"
+              git reset --hard "$PREVIOUS_SHA"
+              sudo docker compose up -d --build --remove-orphans
+
+              if wait_for_health; then
+                echo "Rollback to $PREVIOUS_SHA completed"
+              else
+                echo "Rollback to $PREVIOUS_SHA failed health check"
+              fi
+              exit 1
+            fi

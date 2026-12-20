@@ -1,0 +1,14 @@
+---
+description: Server-side security and auth rules
+globs: server/src/**/*.ts
+alwaysApply: false
+---
+
+# Server Security
+
+- `authenticateJWT` が必要なルートを公開しない。
+- 読み取りと更新は常に所有者スコープを意識し、`user_id` 漏れを防ぐ。
+- `auth.ts`, `videos.ts`, `playlists.ts`, `youtube.ts`, `middleware/auth.ts` は高リスクとして扱う。
+- 入力値の必須チェック、長さ制限、濫用対策を先に確認する。
+- 未認証プロキシ化、他ユーザー資産の参照、過剰に親切なエラーメッセージに注意する。
+- API 挙動や認証要件を変えたら `README.md` の整合も確認する。

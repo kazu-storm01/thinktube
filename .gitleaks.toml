@@ -1,0 +1,22 @@
+title = "MyPowerApp gitleaks config"
+
+[allowlist]
+description = "開発用データ・生成ファイル・テンプレートを除外"
+
+paths = [
+  # SQLiteデータベース（開発用データ）
+  '''videos\.db''',
+  '''videos\.db-shm''',
+  '''videos\.db-wal''',
+  # PWA サービスワーカー（生成ファイル）
+  '''client/dev-dist/''',
+  # ビルド成果物
+  '''client/dist/''',
+  '''server/dist/''',
+]
+
+regexes = [
+  # .env.example 内のプレースホルダー（実際の値ではない）
+  '''your-very-long-random-secret-here''',
+  '''your_jwt_secret''',
+]

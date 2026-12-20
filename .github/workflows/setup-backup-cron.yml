@@ -1,0 +1,52 @@
+name: Setup DB Backup Cron
+
+# VPS に SQLite の日次バックアップ cron を設置する（手動実行・一度きり）。
+# バックアップ本体はリポジトリの scripts/db-backup.sh（デプロイで VPS に配布される）。
+on:
+  workflow_dispatch:
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install daily backup cron on VPS
+        uses: appleboy/ssh-action@7eaf76671a0d7eec5d98ee897acda4f968735a17
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: rocky
+          key: ${{ secrets.VPS_SSH_KEY }}
+          # 途中コマンドの非ゼロ終了で中断させず、要所を明示的に検証する
+          script_stop: false
+          script: |
+            set -u
+            cd /home/rocky/mypowerapp
+
+            # 最新の main を反映（deploy.yml と同じ reset 方式）
+            git fetch origin main
+            git checkout main
+            git reset --hard origin/main
+
+            if [ ! -f scripts/db-backup.sh ]; then
+              echo "ERROR: scripts/db-backup.sh がありません（main に未マージ？）"
+              exit 1
+            fi
+            chmod +x scripts/db-backup.sh
+
+            # 毎日 18:30 UTC = 03:30 JST に実行
+            printf '%s\n' \
+              'SHELL=/bin/bash' \
+              'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' \
+              '30 18 * * * rocky /home/rocky/mypowerapp/scripts/db-backup.sh >> /home/rocky/mypowerapp/data/backups/backup.log 2>&1' \
+              | sudo tee /etc/cron.d/mypowerapp-backup > /dev/null
+            sudo chmod 644 /etc/cron.d/mypowerapp-backup
+
+            # 試験実行して1本作れることを確認
+            ./scripts/db-backup.sh
+            RESULT=$?
+            echo "--- 最新のバックアップ ---"
+            ls -lt /home/rocky/mypowerapp/data/backups | head -5
+            if [ "$RESULT" -ne 0 ]; then
+              echo "ERROR: 試験実行に失敗しました"
+              exit 1
+            fi
+            echo "OK: cron 設置と試験実行が完了しました"

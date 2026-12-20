@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<link rel="stylesheet" href="../colors_and_type.css"/>
+<style>
+html,body{background:#f0f2f5}
+body{padding:16px;margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#222}
+.g{display:flex;flex-direction:column;gap:6px}
+.r{display:grid;grid-template-columns:200px 150px 1fr;gap:14px;font-family:ui-monospace,Menlo,monospace;font-size:12px;align-items:baseline}
+.k{color:#4f46e5}
+.v{color:#1f2937}
+.desc{color:#6b7280;font-family:-apple-system,sans-serif}
+hr{border:none;border-top:1px solid #e5e7eb;margin:4px 0}
+</style>
+</head>
+<body>
+<div class="g">
+      <div class="r"><span class="k">--transition-fast</span><span class="v">150ms ease</span><span class="desc">hover, focus, dropdown</span></div>
+      <div class="r"><span class="k">--transition-normal</span><span class="v">250ms ease</span><span class="desc">tab underline, theme switch</span></div>
+      <div class="r"><span class="k">--transition-slow</span><span class="v">400ms ease</span><span class="desc">rare</span></div>
+      <hr/>
+      <div class="r"><span class="k">--ease-out-back</span><span class="v">.34, 1.56, .64, 1</span><span class="desc">modal · toast (overshoot)</span></div>
+      <div class="r"><span class="k">--ease-out-smooth</span><span class="v">.16, 1, .3, 1</span><span class="desc">player, floating player</span></div>
+    </div>
+</body>
+</html>

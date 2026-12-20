@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 220" role="img" aria-label="ThinkTube">
+  <rect x="16" y="16" width="188" height="188" rx="44" fill="#111318"/>
+  <path d="M58 58h104v34H58z" fill="#f4f1e8"/>
+  <path d="M68 106h36v68H68z" fill="#f4f1e8"/>
+  <path d="M124 106h36v68h-36z" fill="#f4f1e8"/>
+  <path d="M108 112l42 30-42 30z" fill="#111318"/>
+  <path d="M250 75h72v-25H214v25h36v97h36V75z" fill="#111318"/>
+  <path d="M342 50h34v48h1c8-14 23-22 41-22 31 0 50 20 50 55v41h-34v-37c0-19-9-29-26-29-19 0-32 13-32 33v33h-34V50z" fill="#111318"/>
+  <path d="M493 78h34v94h-34V78zm-1-30h36v24h-36V48z" fill="#111318"/>
+  <path d="M554 78h34v20h1c8-14 23-22 42-22 31 0 50 20 50 55v41h-34v-37c0-19-9-29-27-29-19 0-32 13-32 33v33h-34V78z" fill="#111318"/>
+  <path d="M706 50h34v66l50-38h42l-58 43 62 51h-45l-51-43v43h-34V50z" fill="#111318"/>
+</svg>

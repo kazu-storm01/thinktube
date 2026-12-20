@@ -1,0 +1,29 @@
+# 依存パッケージ (Docker内でインストール)
+node_modules
+*/node_modules
+
+# ビルド成果物
+client/dist
+server/dist
+
+# 開発用設定・環境ファイル
+.env
+.env.local
+.env.*.local
+
+# ログ・キャッシュ
+*.log
+npm-debug.log*
+.vite
+
+# SQLite データベース (コンテナ外でマウント)
+*.db
+*.db-shm
+*.db-wal
+data/
+
+# Git / エディタ
+.git
+.gitignore
+.DS_Store
+*.swp

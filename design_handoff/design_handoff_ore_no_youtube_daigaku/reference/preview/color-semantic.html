@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<link rel="stylesheet" href="../colors_and_type.css"/>
+<style>
+html,body{background:#f0f2f5}
+body{padding:16px;margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#222}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grp{display:flex;flex-direction:column;gap:4px}
+.grp b{font-size:12px;color:#222;font-weight:600;margin-top:4px}
+.sw{height:42px;border-radius:8px;padding:6px 8px;display:flex;align-items:flex-end;color:#fff;font-size:10px}
+.sw.bright{color:#222}
+.sw code{font-family:ui-monospace,Menlo,monospace;font-size:10px}
+</style>
+</head>
+<body>
+<div class="row">
+      <div class="grp">
+        <div class="sw" style="background:#ef4444"><code>#ef4444</code></div>
+        <div class="sw bright" style="background:#fef2f2"><code>#fef2f2</code></div>
+        <b>danger</b>
+      </div>
+      <div class="grp">
+        <div class="sw" style="background:#22c55e"><code>#22c55e</code></div>
+        <div class="sw bright" style="background:#d1fae5"><code>#d1fae5</code></div>
+        <b>success</b>
+      </div>
+      <div class="grp">
+        <div class="sw" style="background:#f59e0b"><code>#f59e0b</code></div>
+        <div class="sw bright" style="background:#fef3c7"><code>#fef3c7</code></div>
+        <b>warning</b>
+      </div>
+      <div class="grp">
+        <div class="sw bright" style="background:#fffbeb;border:1px solid #fde68a"><code>#fffbeb</code></div>
+        <div class="sw bright" style="background:#fde68a"><code>#fde68a</code></div>
+        <b>today</b>
+      </div>
+    </div>
+</body>
+</html>

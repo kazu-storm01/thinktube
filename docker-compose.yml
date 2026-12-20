@@ -1,0 +1,34 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    ports:
+      - "3003:3003"
+    volumes:
+      # SQLite データを永続化
+      - ./data:/data
+    environment:
+      - NODE_ENV=production
+      - PORT=3003
+      - JWT_SECRET=${JWT_SECRET}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.0-flash}
+      - YOUTUBE_API_KEY=${YOUTUBE_API_KEY:-}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:3003}
+      - BACKEND_URL=${BACKEND_URL:-http://localhost:3003}
+      - CORS_ORIGIN=${CORS_ORIGIN:-}
+      - GOOGLE_TTS_API_KEY=${GOOGLE_TTS_API_KEY:-}
+      - DAILY_ASK_LIMIT=${DAILY_ASK_LIMIT:-50}
+      - DAILY_TTS_LIMIT=${DAILY_TTS_LIMIT:-30}
+      - DB_PATH=/data/videos.db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

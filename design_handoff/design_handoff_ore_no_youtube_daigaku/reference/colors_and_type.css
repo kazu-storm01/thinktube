@@ -1,0 +1,207 @@
+/* ═══════════════════════════════════════════════════
+ * 俺のYouTube大学 — Design Tokens
+ * Lifted directly from client/src/styles/tokens.css
+ * ═══════════════════════════════════════════════════ */
+
+:root {
+  /* ─── Colors: Background ─── */
+  --color-bg-primary: #1a1a2e;          /* deep indigo navy — header / player chrome */
+  --color-bg-secondary: #16213e;        /* floating player header */
+  --color-bg-surface: #1e2a4a;
+  --color-bg-hover: #253a5e;
+  --color-bg-page: #f0f2f5;             /* app page background */
+  --color-bg-card: #ffffff;
+  --color-bg-card-hover: #f8f9fa;
+  --color-bg-overlay: rgba(0, 0, 0, 0.6);
+  --color-bg-overlay-heavy: rgba(0, 0, 0, 0.85);
+
+  /* ─── Colors: Text ─── */
+  --color-text-primary: #222222;
+  --color-text-secondary: #6b7280;
+  --color-text-muted: #9ca3af;
+  --color-text-on-dark: #e0e0e0;
+  --color-text-on-dark-secondary: rgba(255, 255, 255, 0.8);
+  --color-text-on-dark-muted: rgba(255, 255, 255, 0.65);
+  --color-text-heading: #1f2937;
+
+  /* ─── Colors: Accent (indigo) ─── */
+  --color-accent: #4f46e5;              /* primary CTA, links, focus */
+  --color-accent-hover: #4338ca;
+  --color-accent-light: #a5b4fc;
+  --color-accent-lighter: #c7d2fe;
+  --color-accent-bg: #eef2ff;
+  --color-accent-bg-alt: #ede9fe;
+  --color-accent-subtle: #f0f0ff;
+  --color-accent-purple: #c4b5fd;
+
+  /* ─── Semantic: Danger ─── */
+  --color-danger: #ef4444;
+  --color-danger-hover: #dc2626;
+  --color-danger-bg: #fef2f2;
+  --color-danger-light: #fca5a5;
+
+  /* ─── Semantic: Success ─── */
+  --color-success: #22c55e;
+  --color-success-bg: #d1fae5;
+  --color-success-dark: #065f46;
+
+  /* ─── Semantic: Warning ─── */
+  --color-warning: #f59e0b;
+  --color-warning-bg: #fef3c7;
+  --color-warning-dark: #78350f;
+
+  /* ─── Semantic: "Today" (amber) ─── */
+  --color-today-bg: #fffbeb;
+  --color-today-border: #fde68a;
+
+  /* ─── Borders ─── */
+  --color-border: #e5e7eb;
+  --color-border-light: #f3f4f6;
+  --color-border-input: #d1d5db;
+
+  /* ─── Spacing (4px grid) ─── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* ─── Typography ─── */
+  /* System-font stack — no webfont. Japanese body resolves to OS defaults
+   * (San Francisco JP / Yu Gothic / Hiragino). */
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --font-size-2xs: 0.65rem;     /* 10.4px */
+  --font-size-xs: 0.75rem;      /* 12px */
+  --font-size-sm: 0.875rem;     /* 14px */
+  --font-size-base: 1rem;       /* 16px */
+  --font-size-lg: 1.125rem;     /* 18px */
+  --font-size-xl: 1.25rem;      /* 20px */
+  --font-size-2xl: 1.5rem;      /* 24px */
+  --font-size-3xl: 2rem;        /* 32px */
+  --font-size-icon: 3rem;       /* 48px — overlay play button */
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+
+  /* ─── Radii ─── */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* ─── Shadows ─── */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.08);   /* default card */
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.12);   /* card hover */
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.16);  /* dropdowns, toasts */
+  --shadow-xl: 0 12px 40px rgba(0, 0, 0, 0.2);
+  --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.3);
+  --shadow-player: 0 24px 80px rgba(0, 0, 0, 0.6);
+
+  /* ─── Layout ─── */
+  --tap-target-min: 44px;
+  --header-height: 56px;
+  --bottom-nav-height: 56px;
+
+  /* ─── Motion ─── */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow: 400ms ease;
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ─── Semantic type roles ─── */
+  --type-display-size: var(--font-size-3xl);
+  --type-display-weight: var(--font-weight-bold);
+  --type-h1-size: var(--font-size-2xl);
+  --type-h1-weight: var(--font-weight-bold);
+  --type-h2-size: var(--font-size-xl);
+  --type-h2-weight: var(--font-weight-bold);
+  --type-h3-size: var(--font-size-lg);
+  --type-h3-weight: var(--font-weight-semibold);
+  --type-body-size: var(--font-size-base);
+  --type-body-weight: var(--font-weight-normal);
+  --type-label-size: var(--font-size-sm);
+  --type-label-weight: var(--font-weight-semibold);
+  --type-caption-size: var(--font-size-xs);
+  --type-caption-weight: var(--font-weight-normal);
+}
+
+/* ─── Dark theme (applied via [data-theme='dark']) ─── */
+[data-theme='dark'] {
+  --color-bg-primary: #0f172a;
+  --color-bg-secondary: #111c33;
+  --color-bg-surface: #1b2742;
+  --color-bg-hover: #243356;
+  --color-bg-page: #0b1220;
+  --color-bg-card: #162033;
+  --color-bg-card-hover: #1d2a42;
+  --color-bg-overlay: rgba(0, 0, 0, 0.75);
+  --color-bg-overlay-heavy: rgba(0, 0, 0, 0.92);
+
+  --color-text-primary: #e5e7eb;
+  --color-text-secondary: #a3acbd;
+  --color-text-muted: #7a8598;
+  --color-text-heading: #f3f4f6;
+
+  --color-accent: #818cf8;
+  --color-accent-hover: #a5b4fc;
+  --color-accent-light: #c7d2fe;
+  --color-accent-lighter: #3b3f73;
+  --color-accent-bg: #1e2344;
+  --color-accent-bg-alt: #241e44;
+  --color-accent-subtle: #1a1d3a;
+  --color-accent-purple: #a78bfa;
+
+  --color-danger: #f87171;
+  --color-danger-hover: #ef4444;
+  --color-danger-bg: #3a1414;
+
+  --color-success: #34d399;
+  --color-success-bg: #0f3a28;
+  --color-success-dark: #6ee7b7;
+
+  --color-warning: #fbbf24;
+  --color-warning-bg: #3a2a10;
+  --color-warning-dark: #fde68a;
+
+  --color-today-bg: #2a2210;
+  --color-today-border: #78530f;
+
+  --color-border: #2a3551;
+  --color-border-light: #1f2940;
+  --color-border-input: #3a4866;
+
+  --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.8);
+}
+
+/* ─── Base ─── */
+body {
+  font-family: var(--font-family);
+  background: var(--color-bg-page);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1 { font-size: var(--type-h1-size);      font-weight: var(--type-h1-weight);      color: var(--color-text-heading); line-height: var(--line-height-tight); }
+h2 { font-size: var(--type-h2-size);      font-weight: var(--type-h2-weight);      color: var(--color-text-heading); line-height: var(--line-height-tight); }
+h3 { font-size: var(--type-h3-size);      font-weight: var(--type-h3-weight);      color: var(--color-text-heading); line-height: var(--line-height-tight); }
+p  { font-size: var(--type-body-size);    font-weight: var(--type-body-weight);    color: var(--color-text-primary); }
+small, .caption { font-size: var(--type-caption-size); color: var(--color-text-muted); }

@@ -1,0 +1,14 @@
+---
+description: Frontend rules for simple UI and existing React patterns
+globs: client/src/**/*.{ts,tsx,css}
+alwaysApply: false
+---
+
+# Frontend Simple UI
+
+- まずは分かりやすさを優先し、装飾や機能追加は後回しにする。
+- 1画面や1モーダルに責務を詰め込みすぎない。
+- 既存 hook、`api.ts`、`AuthContext` の責務境界を崩さない。
+- 再利用できる既存パターンがあるなら新規抽象化より先に使う。
+- `App.css` への場当たり的な追記を増やしすぎない。
+- ボタン、見出し、ラベルは短く直感的に保つ。

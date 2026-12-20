@@ -1,0 +1,14 @@
+---
+description: Core project principles for all work
+alwaysApply: true
+---
+
+# Core Principles
+
+- 応答と文書は日本語を基本にする。
+- UI/UX は大事だが、原則はとにかくシンプルにする。
+- まず最小変更で解決する。
+- 複雑な実装より、理解しやすく壊れにくい実装を優先する。
+- 既存の構造、命名、責務分割を尊重する。
+- エラー処理、入力検証、権限チェックを省略しない。
+- ミスや再発防止ルールは `\.claude/CLAUDE.md` に追記する前提で考える。

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"/>
+<link rel="stylesheet" href="../colors_and_type.css"/>
+<style>
+html,body{background:#f0f2f5}
+body{padding:16px;margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#222}
+.g{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:repeat(4,auto);gap:12px;margin-top:6px;font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#9ca3af}
+.btn{background:#4f46e5;color:#fff;border:none;border-radius:8px;padding:10px 20px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn.compact{padding:6px 14px;font-size:14px}
+.btn.hov{background:#4338ca}
+.btn.dis{opacity:.6;cursor:wait}
+.lb{justify-self:start;padding-left:4px}
+</style>
+</head>
+<body>
+<div class="g">
+      <button class="btn">保存</button>
+      <button class="btn compact">＋ 追加</button>
+      <button class="btn hov">保存</button>
+      <button class="btn dis" disabled>保存中...</button>
+    </div>
+    <div class="g2">
+      <div class="lb">rest</div><div class="lb">compact</div><div class="lb">hover</div><div class="lb">loading</div>
+    </div>
+</body>
+</html>
